@@ -25,7 +25,7 @@ jobs:
       - name: Add Capacitor & iOS platform
         run: |
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/ios
-          npx cap init "Погода Махачкала" "com.kakafonia.weather" --web-dir=dist
+          echo '{"appId":"com.kakafonia.weather","appName":"Погода Махачкала","webDir":"dist"}' > capacitor.config.json
           npx cap add ios
           npx cap sync ios
 
