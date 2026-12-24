@@ -27,6 +27,7 @@ jobs:
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/ios
           echo '{"appId":"com.kakafonia.weather","appName":"Погода Махачкала","webDir":"dist"}' > capacitor.config.json
           npx cap add ios
+          sed -i '' "s/platform :ios, '.*'/platform :ios, '15.0'/" ios/App/Podfile
           npx cap sync ios
 
       - name: Build unsigned .app via Xcode
