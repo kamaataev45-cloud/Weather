@@ -19,33 +19,45 @@ jobs:
 
       - name: Install dependencies & build web app
         run: |
-          npm install  --legacy-peer-deps
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Add Capacitor & iOS platform
         run: |
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/ios
           echo '{"appId":"com.kakafonia.weather","appName":"Погода Махачкала","webDir":"dist"}' > capacitor.config.json
-          npx cap add ios
+          rm -rf ios
+          npx cap add ios || true
           grep -v "^platform :ios" ios/App/Podfile > ios/App/Podfile.tmp
           { echo "platform :ios, '16.0'"; cat ios/App/Podfile.tmp; } > ios/App/Podfile
           rm ios/App/Podfile.tmp
-          echo "=== Podfile ==="
-          cat ios/App/Podfile
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/g' ios/App/App.xcodeproj/project.pbxproj
           npx cap sync ios
 
       - name: Build unsigned .app via Xcode
         run: |
           cd ios/App
-          xcodebuild -workspace App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            IPHONEOS_DEPLOYMENT_TARGET=16.0 \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY=""
+          else
+            xcodebuild -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY=""
+          fi
 
       - name: Package into unsigned .ipa
         run: |
